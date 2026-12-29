@@ -4,6 +4,8 @@
 
 I designed a compact four-layer RF PCB and ESP32-S3 firmware for reading microwave resonators. The instrument targets a programmed **1.427–5.95 GHz** sweep and uses a shared receiver path to preserve a consistent basis for magnitude and phase measurements.
 
+[Engineering report](docs/engineering-report.pdf) · [Local oscillator simulation demo](https://matthewsakhno.com/vectorusb-lo-field-simulation/) · [Public project case study](https://matthewsakhno.com/vectorusb-rf-instrument/)
+
 | Design parameter | Value |
 |---|---|
 | Programmed sweep | 1.427–5.95 GHz |
@@ -13,9 +15,27 @@ I designed a compact four-layer RF PCB and ESP32-S3 firmware for reading microwa
 
 ## Signal chain
 
+```mermaid
+flowchart LR
+    Ref["Shared timing reference"] --> Stim["Stimulus synthesizer"]
+    Ref --> LO["12 kHz offset LO"]
+    Stim --> Ports["DUT ports and directional couplers"]
+    Ports -->|"Incident, reflected or transmitted sample"| Select["RF path selection"]
+    Select --> Mixer["Shared mixer"]
+    LO --> Mixer
+    Mixer -->|"12 kHz IF"| ADC["Filter and 48 kS/s ADC"]
+    ADC --> ESP["ESP32-S3<br/>Magnitude and phase"]
+```
+
 Two MAX2871 synthesizers share a timing reference. One stimulates the device under test, and the other tracks it with a 12 kHz offset. Directional couplers sample the incident and reflected signals, and the second port receives transmission. RF switches route these measurements through the same mixer and ADC, then the ESP32-S3 recovers amplitude and phase from four samples per intermediate-frequency cycle.
 
 The layout keeps the mixer and ADC close together and routes digital signals away from the sensitive analog path. The firmware maintains the demodulator’s sample phase across DMA buffers and tracks the incident reference around each reflection and transmission reading. It also flags sample gaps, clipping, and unstable references.
+
+## Simulated and measured evidence
+
+![HFSS plot showing simulated S21 and S11 for the bare resonator, with an S21 dip at approximately 2.91 GHz](simulation/csrr-hfss-transmission.webp)
+
+**Bare resonator simulation.** The HFSS model shows an S21 dip near 2.91 GHz for one uncoated sample geometry. The [lab VNA setup](simulation/csrr-lab-vna.webp) is separate evidence from measurements on fabricated samples. The [simulation index](simulation/README.md) includes the field, filter, and thermal animations.
 
 ## Validation status
 
