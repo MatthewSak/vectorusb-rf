@@ -26,3 +26,9 @@ The programmed sweep is a design target. PCB bring-up and comparison against a k
 [Public project write-up, resonator measurements, and test plan](https://matthewsakhno.com/vectorusb-rf-instrument/)
 
 [All projects](https://github.com/MatthewSak/engineering-portfolio)
+
+## Engineering report and project files
+
+[Engineering report (PDF)](docs/engineering-report.pdf) · [Report source (Markdown)](docs/engineering-report.md)
+
+- [Simulation inputs, outputs, and reproduction notes](simulation/README.md)
