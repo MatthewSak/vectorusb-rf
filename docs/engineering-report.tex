@@ -1,0 +1,115 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[top=22mm,bottom=21mm,left=22mm,right=22mm]{geometry}
+\usepackage{XCharter}
+\usepackage{xcolor,graphicx,tabularx,booktabs,tikz}
+\usepackage{titlesec,enumitem,needspace,fancyhdr,hyperref}
+\usetikzlibrary{positioning,arrows.meta}
+
+\definecolor{ink}{HTML}{1B2837}
+\definecolor{accent}{HTML}{106067}
+\definecolor{muted}{HTML}{506170}
+\definecolor{rulegray}{HTML}{C5D1D6}
+\definecolor{panel}{HTML}{F0F6F6}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,pdfauthor={Matthew Sakhno}}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\linespread{1.05}
+\raggedbottom
+\setlist{topsep=2pt,itemsep=2pt,parsep=0pt,leftmargin=1.6em}
+\titleformat{\section}{\normalfont\sffamily\bfseries\large\color{accent}}{}{0pt}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\color{accent}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{12pt}{2pt}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[L]{\footnotesize\sffamily\textcolor{muted}{Matthew Sakhno \enspace / \enspace Engineering report}}
+\fancyfoot[R]{\footnotesize\sffamily\textcolor{muted}{\thepage}}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.3pt}
+\newcommand{\reportheading}[1]{%
+  \noindent{\small\sffamily\bfseries\color{accent} ENGINEERING REPORT}\par\vspace{4pt}
+  {\raggedright\fontsize{23}{27}\selectfont\bfseries #1\par}\vspace{4pt}
+  \vspace{4pt}{\color{rulegray}\hrule height 0.6pt}\vspace{8pt}}
+
+% Diagram boxes use the same labels and directions as the published report.
+\tikzset{component/.style={draw=accent,fill=panel,rounded corners=3pt,
+      minimum height=11mm,text width=27mm,align=center,inner sep=2mm,font=\small\sffamily},
+    cable/.style={draw=accent,thick,-{Stealth}},
+    edgecaption/.style={font=\scriptsize\sffamily,text=muted,align=center,fill=white,inner sep=1pt}}
+\hypersetup{pdftitle={VectorUSB engineering report}}
+\begin{document}
+\reportheading{VectorUSB engineering report}
+
+Matthew Sakhno · RF readout development at GeePs, 2026
+
+\Needspace{3\baselineskip}\section*{Engineering objective}
+
+VectorUSB is a four-layer measurement-board design for comparing the response of microwave resonators across repeated sweeps. The work began with complementary split-ring resonators, whose transmission dips provide a frequency marker. The readout was designed to save magnitude and phase so a shift in the dip can be distinguished from a change in the shape or level of the trace.
+
+The public record covers bare-resonator simulation and lab measurements, PCB design simulations, and firmware regression tests. The programmed sweep is a design target. Bench performance of the assembled VectorUSB board and sensing performance with a coated resonator remain open validation items.
+
+\Needspace{3\baselineskip}\section*{Measurement architecture}
+
+{\small\renewcommand{\arraystretch}{1.27}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}Y@{}}
+\toprule
+\textbf{Block} & \textbf{Function} \\
+\midrule
+Coherent sources & Two MAX2871 synthesizers share a 24.576 MHz reference. One drives the stimulus and the other follows with a 12 kHz difference. The programmed sweep is 1.427–5.95 GHz. \\
+Path selection & Directional couplers sample the incident and reflected waves at Port 1. Port 2 collects transmission. The three signals share a switched mixer and digitizer path. \\
+Downconversion & The ADL5801 mixer produces a 12 kHz intermediate-frequency tone. A differential filter precedes the PCM1860 digitizer, which runs at 48 kS/s. \\
+Digital recovery & The ESP32-S3 estimates complex amplitude and checks the quality of the capture. The host can save the results for comparison across sweeps. \\
+\bottomrule
+\end{tabularx}}
+
+
+The sample rate gives four evenly spaced samples per cycle of the intermediate-frequency tone. Taking the difference of the first and third samples estimates one quadrature component. The difference of the second and fourth estimates the other. The firmware preserves the phase index across DMA buffer boundaries so an arbitrary buffer start does not rotate the reported phase.
+
+Each frequency point uses five captures. The sequence samples the incident reference around both the reflection and transmission measurements so the firmware can interpolate the reference to the time of each measurement. The internal transmission reference is compared against an initial external thru measurement on the same board. That correction depends on the internal reference remaining stable.
+
+\clearpage
+
+\Needspace{3\baselineskip}\section*{Evidence and validation limits}
+
+{\small\renewcommand{\arraystretch}{1.27}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}Y@{}}
+\toprule
+\textbf{Check} & \textbf{Result or limitation} \\
+\midrule
+Simulated bare resonator & One uncoated square design on a 0.508 mm substrate showed a modeled S21 dip of −24.36 dB at 2.9114 GHz. This is an HFSS result for that specific model. \\
+Physical resonator reference & Bare samples were measured on a calibrated Rohde \& Schwarz ZNB20. A two-port thru, open, short and match calibration established the reference plane at the sample connections. These sweeps provide a separate baseline for comparison with VectorUSB. \\
+Mixer-to-ADC filter & The modeled 12 kHz path showed about 2.03 dB of loss and 4.19° of phase lag. An injected-tone test is planned to measure the corresponding response on hardware. \\
+Board-scale field model & The runs helped compare layout variants. The 6 GHz board-scale run stopped before reaching its residual-energy target, so the results guide where to measure isolation on the bench. \\
+Firmware regression & The B1 candidate was exercised with 126 Python tests, 19 C test suites with sanitizers, and five JavaScript checks. The startup regression reproduced an early Wi‑Fi restart interrupting acquisition on the prior code and passed after the sequencing fix. \\
+\bottomrule
+\end{tabularx}}
+
+
+\Needspace{3\baselineskip}\section*{Checks for assembled hardware}
+
+\begin{enumerate}
+
+\item
+
+Verify the supply rails and synthesizer locks, then inject a known 12 kHz tone. Compare measured amplitude and phase against the filter model and check for discontinuities across DMA buffers.
+
+\item
+
+Measure an external thru and a known attenuator. Repeat the sweep after warm-up and in both quiet and live Wi‑Fi modes to separate drift from repeatable differences in the acquired trace.
+
+\item
+
+Measure the same bare resonator on VectorUSB and the lab VNA. Compare dip frequency separately from insertion loss so that reference-plane or gain errors can be investigated independently of resonance tracking.
+
+\end{enumerate}
+
+\Needspace{3\baselineskip}\section*{Published assets}
+
+\href{https://github.com/MatthewSak/vectorusb-rf/blob/main/simulation/README.md}{Simulation animations and result figures} include \href{https://github.com/MatthewSak/vectorusb-rf/blob/main/simulation/vectorusb-lo-field-simulation.mp4}{local oscillator field}, \href{https://github.com/MatthewSak/vectorusb-rf/blob/main/simulation/vectorusb-rf-transfer-simulation.mp4}{RF transfer}, \href{https://github.com/MatthewSak/vectorusb-rf/blob/main/simulation/vectorusb-mixer-adc-simulation.mp4}{mixer-to-ADC filter}, and \href{https://github.com/MatthewSak/vectorusb-rf/blob/main/simulation/vectorusb-thermal-cadence-simulation.mp4}{thermal modeling} exports. The \href{https://github.com/MatthewSak/vectorusb-rf/blob/main/simulation/csrr-hfss-transmission.webp}{HFSS sweep} and the \href{https://github.com/MatthewSak/vectorusb-rf/blob/main/simulation/csrr-lab-vna.webp}{lab VNA photo} document separate lines of evidence.
+
+\href{https://matthewsakhno.com/vectorusb-rf-instrument/}{Full VectorUSB technical case study} · \href{https://matthewsakhno.com/vectorusb-lo-field-simulation/}{Local oscillator simulation demo}
+
+\end{document}

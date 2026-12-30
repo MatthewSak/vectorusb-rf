@@ -41,6 +41,6 @@ The programmed sweep is a design target. PCB bring-up and comparison against a k
 
 ## Engineering report and project files
 
-[Engineering report (PDF)](docs/engineering-report.pdf) · [Report source (Markdown)](docs/engineering-report.md)
+[Engineering report (PDF)](docs/engineering-report.pdf) · [Report source (Markdown)](docs/engineering-report.md) · [LaTeX source](docs/engineering-report.tex)
 
 - [Simulation inputs, outputs, and reproduction notes](simulation/README.md)

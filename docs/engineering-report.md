@@ -1,5 +1,7 @@
 # VectorUSB engineering report
 
+[Engineering report (PDF)](engineering-report.pdf) · [LaTeX source](engineering-report.tex)
+
 Matthew Sakhno · RF readout development at GeePs, 2026
 
 ## Engineering objective
