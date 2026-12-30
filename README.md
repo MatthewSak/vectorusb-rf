@@ -15,17 +15,9 @@ I designed a compact four-layer RF PCB and ESP32-S3 firmware for reading microwa
 
 ## Signal chain
 
-```mermaid
-flowchart LR
-    Ref["Shared timing reference"] --> Stim["Stimulus synthesizer"]
-    Ref --> LO["12 kHz offset LO"]
-    Stim --> Ports["DUT ports and directional couplers"]
-    Ports -->|"Incident, reflected or transmitted sample"| Select["RF path selection"]
-    Select --> Mixer["Shared mixer"]
-    LO --> Mixer
-    Mixer -->|"12 kHz IF"| ADC["Filter and 48 kS/s ADC"]
-    ADC --> ESP["ESP32-S3<br/>Magnitude and phase"]
-```
+<img src="docs/diagrams/rf-readout-signal-path.png" width="473" alt="A shared timing reference feeds the stimulus and offset LO. The selected RF sample goes through the shared mixer and ADC to the ESP32-S3.">
+
+[Editable diagram source](docs/diagrams/rf-readout-signal-path.mmd)
 
 Two MAX2871 synthesizers share a timing reference. One stimulates the device under test, and the other tracks it with a 12 kHz offset. Directional couplers sample the incident and reflected signals, and the second port receives transmission. RF switches route these measurements through the same mixer and ADC, then the ESP32-S3 recovers amplitude and phase from four samples per intermediate-frequency cycle.
 

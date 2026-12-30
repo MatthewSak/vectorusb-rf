@@ -1,0 +1,9 @@
+flowchart LR
+    Ref["Shared timing reference"] --> Stim["Stimulus synthesizer"]
+    Ref --> LO["12 kHz offset LO"]
+    Stim --> Ports["DUT ports and directional couplers"]
+    Ports -->|"Incident, reflected or transmitted sample"| Select["RF path selection"]
+    Select --> Mixer["Shared mixer"]
+    LO --> Mixer
+    Mixer -->|"12 kHz IF"| ADC["Filter and 48 kS/s ADC"]
+    ADC --> ESP["ESP32-S3<br/>Magnitude and phase"]
