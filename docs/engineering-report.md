@@ -8,7 +8,7 @@ Matthew Sakhno · RF readout development at GeePs, 2026
 
 VectorUSB is a four-layer measurement-board design for comparing the response of microwave resonators across repeated sweeps. The work began with complementary split-ring resonators, whose transmission dips provide a frequency marker. The readout was designed to save magnitude and phase so a shift in the dip can be distinguished from a change in the shape or level of the trace.
 
-The public record covers bare-resonator simulation and lab measurements, PCB design simulations, and firmware regression tests. The programmed sweep is a design target. Bench performance of the assembled VectorUSB board and sensing performance with a coated resonator remain open validation items.
+The assembled VectorUSB prototype passed its initial 1.427–5.95 GHz bench sweep. The public record also covers bare-resonator simulation and lab measurements, PCB design simulations, and firmware regression tests. Full RF characterization and coated-resonator testing remain pending.
 
 ## Measurement architecture
 
@@ -27,13 +27,14 @@ Each frequency point uses five captures. The sequence samples the incident refer
 
 | Check | Result or limitation |
 |---|---|
+| Initial bench sweep | The assembled prototype completed its programmed 1.427–5.95 GHz sweep. |
 | Simulated bare resonator | One uncoated square design on a 0.508 mm substrate showed a modeled S21 dip of −24.36 dB at 2.9114 GHz. This is an HFSS result for that specific model. |
 | Physical resonator reference | Bare samples were measured on a calibrated Rohde & Schwarz ZNB20. A two-port thru, open, short and match calibration established the reference plane at the sample connections. These sweeps provide a separate baseline for comparison with VectorUSB. |
 | Mixer-to-ADC filter | The modeled 12 kHz path showed about 2.03 dB of loss and 4.19° of phase lag. An injected-tone test is planned to measure the corresponding response on hardware. |
 | Board-scale field model | The runs helped compare layout variants. The 6 GHz board-scale run stopped before reaching its residual-energy target, so the results guide where to measure isolation on the bench. |
 | Firmware regression | The B1 candidate was exercised with 126 Python tests, 19 C test suites with sanitizers, and five JavaScript checks. The startup regression reproduced an early Wi‑Fi restart interrupting acquisition on the prior code and passed after the sequencing fix. |
 
-## Checks for assembled hardware
+## Next RF characterization checks
 
 1. Verify the supply rails and synthesizer locks, then inject a known 12 kHz tone. Compare measured amplitude and phase against the filter model and check for discontinuities across DMA buffers.
 2. Measure an external thru and a known attenuator. Repeat the sweep after warm-up and in both quiet and live Wi‑Fi modes to separate drift from repeatable differences in the acquired trace.

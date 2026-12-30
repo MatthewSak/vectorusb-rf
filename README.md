@@ -2,7 +2,7 @@
 
 **Matthew Sakhno · Electrical engineering research internship · GeePs · 2026**
 
-I designed a compact four-layer RF PCB and ESP32-S3 firmware for reading microwave resonators. The instrument targets a programmed **1.427–5.95 GHz** sweep and uses a shared receiver path to preserve a consistent basis for magnitude and phase measurements.
+I designed a compact four-layer RF PCB and ESP32-S3 firmware for reading microwave resonators. The instrument is programmed to sweep **1.427–5.95 GHz** and uses a shared receiver path to preserve a consistent basis for magnitude and phase measurements.
 
 [Engineering report](docs/engineering-report.pdf) · [Local oscillator simulation demo](https://matthewsakhno.com/vectorusb-lo-field-simulation/) · [Public project case study](https://matthewsakhno.com/vectorusb-rf-instrument/)
 
@@ -31,7 +31,7 @@ The layout keeps the mixer and ADC close together and routes digital signals awa
 
 I fabricated bare resonator samples and measured their transmission on the lab’s calibrated Rohde & Schwarz ZNB20 vector network analyzer. Those sweeps establish a reference for comparing the new readout board. The firmware candidate was exercised with 126 Python tests, 19 C test suites with sanitizers, and five JavaScript checks. A startup regression test verified the fix for an early Wi‑Fi restart that interrupted acquisition.
 
-The programmed sweep is a design target. PCB bring-up and comparison against a known thru, an attenuator, and the lab instrument are the next validation steps in this case study.
+The assembled VectorUSB prototype passed its initial 1.427–5.95 GHz bench sweep. Full RF characterization remains pending, including comparisons against a known thru, an attenuator, and the lab instrument. Coated-resonator testing is also pending.
 
 [Public project write-up, resonator measurements, and test plan](https://matthewsakhno.com/vectorusb-rf-instrument/)
 
