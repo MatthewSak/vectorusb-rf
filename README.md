@@ -17,8 +17,6 @@ I designed a compact four-layer RF PCB and ESP32-S3 firmware for reading microwa
 
 <img src="docs/diagrams/rf-readout-signal-path.png" width="473" alt="A shared timing reference feeds the stimulus and offset LO. The selected RF sample goes through the shared mixer and ADC to the ESP32-S3.">
 
-[Editable diagram source](docs/diagrams/rf-readout-signal-path.mmd)
-
 Two MAX2871 synthesizers share a timing reference. One stimulates the device under test, and the other tracks it with a 12 kHz offset. Directional couplers sample the incident and reflected signals, and the second port receives transmission. RF switches route these measurements through the same mixer and ADC, then the ESP32-S3 recovers amplitude and phase from four samples per intermediate-frequency cycle.
 
 The layout keeps the mixer and ADC close together and routes digital signals away from the sensitive analog path. The firmware maintains the demodulator’s sample phase across DMA buffers and tracks the incident reference around each reflection and transmission reading. It also flags sample gaps, clipping, and unstable references.
